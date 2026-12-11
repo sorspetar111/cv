@@ -452,10 +452,172 @@
 			flex-shrink: 0;
 		}
 
-		.print-btn:hover {
+		.print-btn:hover,
+		.print-menu-wrap.open .print-btn {
 			border-color: var(--primary);
 			color: var(--primary);
 			background: #eff6ff;
+		}
+
+		.print-btn:disabled {
+			opacity: 0.6;
+			cursor: wait;
+		}
+
+		.print-menu-wrap {
+			position: relative;
+			flex-shrink: 0;
+		}
+
+		.print-chevron {
+			font-size: 0.68rem;
+			transition: transform 0.2s ease;
+		}
+
+		.print-menu-wrap.open .print-chevron {
+			transform: rotate(180deg);
+		}
+
+		.print-dropdown-menu {
+			position: absolute;
+			top: calc(100% + 8px);
+			right: 0;
+			min-width: 196px;
+			background: #ffffff;
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			box-shadow: var(--shadow-lg);
+			padding: 6px;
+			z-index: 1100;
+			display: none;
+			flex-direction: column;
+			gap: 4px;
+		}
+
+		.print-menu-wrap.open .print-dropdown-menu {
+			display: flex;
+			animation: printMenuFadeIn 0.16s ease forwards;
+		}
+
+		@keyframes printMenuFadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(-6px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.print-menu-item {
+			width: 100%;
+			border: none;
+			background: transparent;
+			border-radius: 9px;
+			padding: 8px 10px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			text-align: left;
+			cursor: pointer;
+			color: var(--dark);
+			transition: background 0.18s ease, color 0.18s ease;
+		}
+
+		.print-menu-item:hover:not(:disabled) {
+			background: #f1f5f9;
+			color: var(--primary);
+		}
+
+		.print-menu-item:disabled {
+			opacity: 0.55;
+			cursor: wait;
+		}
+
+		.pmi-icon {
+			width: 30px;
+			height: 30px;
+			border-radius: 8px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 0.9rem;
+			flex-shrink: 0;
+		}
+
+		.pmi-icon.pmi-print {
+			background: #eff6ff;
+			color: var(--primary);
+		}
+
+		.pmi-icon.pmi-pdf {
+			background: #fef2f2;
+			color: #dc2626;
+		}
+
+		.pmi-text {
+			display: flex;
+			flex-direction: column;
+			line-height: 1.25;
+		}
+
+		.pmi-text strong {
+			font-size: 0.83rem;
+			font-weight: 700;
+		}
+
+		.pmi-text small {
+			font-size: 0.71rem;
+			color: #64748b;
+			font-weight: 500;
+		}
+
+		/* PDF Export Status Toast */
+		.pdf-export-toast {
+			position: fixed;
+			right: 20px;
+			bottom: 20px;
+			z-index: 10060;
+			background: linear-gradient(135deg, #0f172a, #172042);
+			border: 1px solid rgba(56, 189, 248, 0.35);
+			border-radius: 12px;
+			padding: 12px 16px;
+			color: #f8fafc;
+			font-size: 0.84rem;
+			font-weight: 600;
+			box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+			display: none;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.pdf-export-toast.show {
+			display: inline-flex;
+		}
+
+		.pdf-export-toast.ok {
+			border-color: rgba(16, 185, 129, 0.55);
+		}
+
+		.pdf-export-toast.err {
+			border-color: rgba(239, 68, 68, 0.55);
+		}
+
+		.pdf-spinner {
+			width: 15px;
+			height: 15px;
+			border: 2px solid rgba(255, 255, 255, 0.25);
+			border-top-color: #38bdf8;
+			border-radius: 50%;
+			animation: pdfSpin 0.75s linear infinite;
+			flex-shrink: 0;
+		}
+
+		@keyframes pdfSpin {
+			to {
+				transform: rotate(360deg);
+			}
 		}
 
 		/* ===== SECTIONS ===== */
@@ -2221,7 +2383,7 @@
 				padding: 6px 8px;
 			}
 
-			.print-btn span {
+			.print-btn .print-btn-label {
 				display: none;
 			}
 
@@ -2345,8 +2507,10 @@
 			.reset-filter-btn,
 			.net-reset-btn,
 			.cloud-tabs,
+			.print-dropdown-menu,
 			.meeting-modal-overlay,
-			.meeting-toast {
+			.meeting-toast,
+			.pdf-export-toast {
 				display: none !important;
 			}
 
@@ -2373,6 +2537,39 @@
 			.cloud-group.hidden-group {
 				display: block !important;
 			}
+		}
+
+		/* ===== CLIENT-SIDE PDF EXPORT MODE (OPTION 1) ===== */
+		body.pdf-exporting .sticky-nav-wrap,
+		body.pdf-exporting .print-dropdown-menu,
+		body.pdf-exporting .meeting-modal-overlay,
+		body.pdf-exporting .yt-modal-overlay,
+		body.pdf-exporting .img-modal-overlay,
+		body.pdf-exporting .meeting-toast,
+		body.pdf-exporting #network-tooltip {
+			display: none !important;
+		}
+
+		body.pdf-exporting .hero {
+			padding-bottom: 48px;
+			margin-bottom: 24px;
+		}
+
+		body.pdf-exporting .fade-in {
+			opacity: 1 !important;
+			transform: none !important;
+			animation: none !important;
+		}
+
+		body.pdf-exporting *:not(.pdf-spinner),
+		body.pdf-exporting *::before,
+		body.pdf-exporting *::after {
+			animation: none !important;
+			transition: none !important;
+		}
+
+		body.pdf-exporting .cloud-group.hidden-group {
+			display: block !important;
 		}
 	</style>
 </head>
@@ -2476,9 +2673,27 @@
 					<button type="button" class="nav-pill-btn" data-target="sec-cloud" onclick="scrollToSection('sec-cloud')"><i class="bi bi-cloud"></i> Cloud</button>
 					<button type="button" class="nav-pill-btn" id="nav-biz-btn" data-target="business-model-section" onclick="scrollToSection('business-model-section')" style="display: none;"><i class="bi bi-diagram-2"></i> B2B / Tax</button>
 				</div>
-				<button type="button" class="print-btn" onclick="window.print()" title="Print or Save as PDF">
-					<i class="bi bi-printer"></i> <span>Print / PDF</span>
-				</button>
+				<div class="print-menu-wrap" id="printMenuWrap">
+					<button type="button" class="print-btn" id="printMenuToggle" onclick="togglePrintMenu(event)" aria-haspopup="menu" aria-expanded="false" aria-controls="printDropdownMenu" title="Print or Export PDF">
+						<i class="bi bi-printer"></i> <span class="print-btn-label">Print / PDF</span> <i class="bi bi-chevron-down print-chevron"></i>
+					</button>
+					<div class="print-dropdown-menu" id="printDropdownMenu" role="menu" aria-labelledby="printMenuToggle">
+						<button type="button" class="print-menu-item" role="menuitem" onclick="handlePrintAction()">
+							<span class="pmi-icon pmi-print"><i class="bi bi-printer-fill"></i></span>
+							<span class="pmi-text">
+								<strong>Print</strong>
+								<small>Browser print dialog</small>
+							</span>
+						</button>
+						<button type="button" class="print-menu-item" id="exportPdfMenuBtn" role="menuitem" onclick="handlePdfExportAction()">
+							<span class="pmi-icon pmi-pdf"><i class="bi bi-file-earmark-pdf-fill"></i></span>
+							<span class="pmi-text">
+								<strong>PDF</strong>
+								<small>Download visual PDF</small>
+							</span>
+						</button>
+					</div>
+				</div>
 			</nav>
 		</div>
 	</div>
@@ -2610,6 +2825,12 @@
 		<button type="button" class="meeting-toast-close" onclick="dismissMeetingToast()" title="Dismiss">
 			<i class="bi bi-x-lg"></i>
 		</button>
+	</div>
+
+	<!-- PDF Export Status Toast -->
+	<div class="pdf-export-toast" id="pdfExportStatus" role="status" aria-live="polite">
+		<span class="pdf-spinner" id="pdfStatusSpinner"></span>
+		<span id="pdfStatusText">Generating PDF…</span>
 	</div>
 
 	<!-- YouTube Modal -->
@@ -3193,6 +3414,8 @@
 
 	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/modern-screenshot/dist/index.js"></script>
 	<script>
 		// ── Helper: read a query parameter by name ──
 		function getUrlParameter(name) {
@@ -3571,6 +3794,7 @@
 				closeYtModal();
 				closeImgModal();
 				closeMeetingModal();
+				closePrintMenu();
 			}
 		});
 
@@ -4609,6 +4833,278 @@
 			});
 
 		})();
+	</script>
+
+	<script>
+		/* ===== PRINT / PDF DROPDOWN MENU & OPTION 1 VISUAL PDF EXPORT ===== */
+		let isPdfExporting = false;
+		let pdfStatusHideTimer = null;
+
+		function togglePrintMenu(e) {
+			if (e) e.stopPropagation();
+			const wrap = document.getElementById('printMenuWrap');
+			const toggle = document.getElementById('printMenuToggle');
+			if (!wrap || !toggle) return;
+			const isOpen = wrap.classList.toggle('open');
+			toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+		}
+
+		function closePrintMenu() {
+			const wrap = document.getElementById('printMenuWrap');
+			const toggle = document.getElementById('printMenuToggle');
+			if (!wrap || !toggle) return;
+			wrap.classList.remove('open');
+			toggle.setAttribute('aria-expanded', 'false');
+		}
+
+		document.addEventListener('click', function (e) {
+			const wrap = document.getElementById('printMenuWrap');
+			if (wrap && wrap.classList.contains('open') && !wrap.contains(e.target)) {
+				closePrintMenu();
+			}
+		});
+
+		function handlePrintAction() {
+			closePrintMenu();
+			setTimeout(function () {
+				window.print();
+			}, 60);
+		}
+
+		function showPdfStatus(message, state) {
+			const toast = document.getElementById('pdfExportStatus');
+			const spinner = document.getElementById('pdfStatusSpinner');
+			const text = document.getElementById('pdfStatusText');
+			if (!toast || !text) return;
+
+			clearTimeout(pdfStatusHideTimer);
+			toast.classList.remove('ok', 'err');
+			text.textContent = message;
+
+			if (state === 'loading') {
+				if (spinner) spinner.style.display = 'inline-block';
+			} else {
+				if (spinner) spinner.style.display = 'none';
+				if (state === 'ok' || state === 'err') toast.classList.add(state);
+				pdfStatusHideTimer = setTimeout(function () {
+					toast.classList.remove('show');
+				}, 3800);
+			}
+			toast.classList.add('show');
+		}
+
+		function handlePdfExportAction() {
+			closePrintMenu();
+			exportCvToPdf('Petar_Evgeniev_CV.pdf');
+		}
+
+		async function exportCvToPdf(filename) {
+			if (isPdfExporting) return;
+
+			if (!window.modernScreenshot || !window.modernScreenshot.domToCanvas || !window.jspdf || !window.jspdf.jsPDF) {
+				showPdfStatus('PDF libraries failed to load. Check internet connection.', 'err');
+				return;
+			}
+
+			isPdfExporting = true;
+			const toggleBtn = document.getElementById('printMenuToggle');
+			const pdfMenuBtn = document.getElementById('exportPdfMenuBtn');
+			if (toggleBtn) toggleBtn.disabled = true;
+			if (pdfMenuBtn) pdfMenuBtn.disabled = true;
+			showPdfStatus('Generating PDF…', 'loading');
+
+			const svgSnapshots = [];
+			const target = document.body;
+
+			try {
+				// 1. Wait for webfonts and ensure animated skill bars are at final widths
+				if (document.fonts && document.fonts.ready) {
+					await document.fonts.ready;
+				}
+
+				document.querySelectorAll('.skill-bar').forEach(function (bar) {
+					const targetW = bar.getAttribute('data-width');
+					if (targetW) bar.style.width = targetW + '%';
+				});
+
+				document.body.classList.add('pdf-exporting');
+
+				// 2. Lock explicit pixel dimensions on inline SVGs (D3 WordCloud, Network, Icons)
+				target.querySelectorAll('svg').forEach(function (svg) {
+					const rect = svg.getBoundingClientRect();
+					svgSnapshots.push([svg, svg.getAttribute('width'), svg.getAttribute('height')]);
+					if (rect.width > 0 && rect.height > 0) {
+						svg.setAttribute('width', Math.round(rect.width));
+						svg.setAttribute('height', Math.round(rect.height));
+					}
+				});
+
+				// Let layout settle cleanly after entering pdf-exporting mode
+				await new Promise(function (resolve) {
+					requestAnimationFrame(function () {
+						requestAnimationFrame(resolve);
+					});
+				});
+
+				const captureWidth = Math.max(document.documentElement.scrollWidth, target.scrollWidth);
+				const captureHeight = Math.max(document.documentElement.scrollHeight, target.scrollHeight);
+
+				// Adapt scale cleanly to prevent Safari/mobile canvas memory limits on tall CVs
+				const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+				const maxPixels = isMobile ? 14000000 : 55000000;
+				let scale = 2;
+				if (captureWidth * captureHeight * 4 > maxPixels) {
+					scale = Math.max(1, Math.min(2, Math.sqrt(maxPixels / (captureWidth * captureHeight))));
+					scale = Math.floor(scale * 10) / 10;
+				}
+
+				// 3. Measure atomic UI blocks so page breaks never slice cards, rows, or charts in half
+				const bodyRect = target.getBoundingClientRect();
+				const atomicSelector = [
+					'.hero',
+					'.section-header',
+					'.edu-item',
+					'.skill-row',
+					'.achievement-card',
+					'.employment-card:not(.hidden-card)',
+					'.expertise-tag',
+					'.wordcloud-panel',
+					'#network-graph',
+					'.cloud-group-title',
+					'.cloud-chip',
+					'.biz-section-note',
+					'.biz-model-table thead tr',
+					'.biz-model-table tbody tr',
+					'.cv-footer'
+				].join(', ');
+
+				const blocks = [];
+				const rawCandidates = [];
+
+				target.querySelectorAll(atomicSelector).forEach(function (el) {
+					const r = el.getBoundingClientRect();
+					if (r.width <= 0 || r.height <= 0) return;
+					const top = Math.round((r.top - bodyRect.top) * scale);
+					const bottom = Math.round((r.bottom - bodyRect.top) * scale);
+					blocks.push({ top: top, bottom: bottom });
+
+					// Avoid breaking right after a section or cloud group heading (prevents orphan headers)
+					if (!el.classList.contains('section-header') && !el.classList.contains('cloud-group-title')) {
+						rawCandidates.push(bottom + Math.round(4 * scale));
+					}
+				});
+
+				// Also allow breaking cleanly right before each major section card
+				target.querySelectorAll('.section-card').forEach(function (sec) {
+					const r = sec.getBoundingClientRect();
+					if (r.width > 0 && r.height > 0) {
+						const y = Math.round((r.top - bodyRect.top) * scale) - Math.round(6 * scale);
+						if (y > 0) rawCandidates.push(y);
+					}
+				});
+
+				const bgColor = getComputedStyle(target).backgroundColor || '#f4f6fb';
+				const excludedIds = new Set([
+					'pdfExportStatus',
+					'meetingModalOverlay',
+					'meetingFailedToast',
+					'ytModalOverlay',
+					'imgModalOverlay',
+					'network-tooltip'
+				]);
+
+				// 4. Render live DOM via browser native SVG foreignObject (modern-screenshot)
+				const canvas = await window.modernScreenshot.domToCanvas(target, {
+					scale: scale,
+					backgroundColor: bgColor,
+					width: captureWidth,
+					height: captureHeight,
+					filter: function (node) {
+						if (!node || node.nodeType !== 1) return true;
+						const tag = node.tagName ? node.tagName.toUpperCase() : '';
+						if (tag === 'SCRIPT' || tag === 'NOSCRIPT') return false;
+						if (node.id && excludedIds.has(node.id)) return false;
+						if (node.classList && (node.classList.contains('sticky-nav-wrap') || node.classList.contains('print-dropdown-menu'))) {
+							return false;
+						}
+						return true;
+					}
+				});
+
+				// Keep only candidate cut lines that do not cross through any atomic block (handles 2-col grids cleanly)
+				const safeCuts = Array.from(new Set(rawCandidates))
+					.filter(function (y) {
+						if (y <= 0 || y >= canvas.height) return false;
+						for (let i = 0; i < blocks.length; i++) {
+							if (blocks[i].top + 2 < y && y < blocks[i].bottom - 2) {
+								return false;
+							}
+						}
+						return true;
+					})
+					.sort(function (a, b) { return a - b; });
+
+				// 5. Slice master canvas into A4 pages along safe block boundaries
+				const { jsPDF } = window.jspdf;
+				const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+				const pdfWidth = pdf.internal.pageSize.getWidth();
+				const pdfHeight = pdf.internal.pageSize.getHeight();
+				const maxPxPageHeight = Math.floor((canvas.width * pdfHeight) / pdfWidth);
+
+				let srcY = 0;
+				let pageIndex = 0;
+
+				while (srcY < canvas.height) {
+					const idealEnd = Math.min(srcY + maxPxPageHeight, canvas.height);
+					let cutY = idealEnd;
+
+					if (idealEnd < canvas.height) {
+						const minSafeCut = srcY + Math.floor(maxPxPageHeight * 0.55);
+						for (let i = safeCuts.length - 1; i >= 0; i--) {
+							if (safeCuts[i] >= minSafeCut && safeCuts[i] <= idealEnd) {
+								cutY = safeCuts[i];
+								break;
+							}
+						}
+					}
+
+					const sliceHeight = Math.max(1, cutY - srcY);
+					const pageCanvas = document.createElement('canvas');
+					pageCanvas.width = canvas.width;
+					pageCanvas.height = maxPxPageHeight;
+
+					const ctx = pageCanvas.getContext('2d');
+					ctx.fillStyle = bgColor;
+					ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+					ctx.drawImage(canvas, 0, srcY, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
+
+					const sliceData = pageCanvas.toDataURL('image/jpeg', 0.93);
+					if (pageIndex > 0) pdf.addPage();
+					pdf.addImage(sliceData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+
+					srcY = cutY;
+					pageIndex++;
+				}
+
+				pdf.save(filename || 'Petar_Evgeniev_CV.pdf');
+				showPdfStatus('PDF exported (' + pageIndex + ' page' + (pageIndex === 1 ? '' : 's') + ')', 'ok');
+			} catch (err) {
+				console.error('PDF export failed:', err);
+				showPdfStatus('PDF export failed: ' + (err && err.message ? err.message : 'Unknown error'), 'err');
+			} finally {
+				svgSnapshots.forEach(function (item) {
+					const svg = item[0], w = item[1], h = item[2];
+					if (w === null) svg.removeAttribute('width');
+					else svg.setAttribute('width', w);
+					if (h === null) svg.removeAttribute('height');
+					else svg.setAttribute('height', h);
+				});
+				document.body.classList.remove('pdf-exporting');
+				if (toggleBtn) toggleBtn.disabled = false;
+				if (pdfMenuBtn) pdfMenuBtn.disabled = false;
+				isPdfExporting = false;
+			}
+		}
 	</script>
 
 </body>
